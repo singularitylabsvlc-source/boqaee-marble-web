@@ -1,6 +1,27 @@
-/* ═══ Boqaee Marble — UI ═══ */
+/* ═══ Boqaee Marble — UI (bilingüe HE/EN) ═══ */
 (function () {
   'use strict';
+
+  /* ── Idioma de la página + textos de UI ── */
+  var isEN = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+  var IMG_BASE = window.IMG_BASE || ''; // la página /en/ define '../'
+  var TXT = isEN ? {
+    menuOpen: 'Open menu', menuClose: 'Close menu',
+    zoom: 'Enlarge image: ',
+    attrColor: 'Color', attrBrand: 'Brand', attrThick: 'Thickness',
+    cta: 'Request a quote',
+    countAll: function (n) { return n + ' stones in the catalog'; },
+    countPart: function (s, t) { return 'Showing ' + s + ' of ' + t; },
+    waStone: function (s) { return 'Hi! I’d love to get a quote for "' + s.name + '" (' + s.type + ', ' + s.color + ') from your website.'; }
+  } : {
+    menuOpen: 'פתיחת תפריט', menuClose: 'סגירת תפריט',
+    zoom: 'הגדלת תמונה: ',
+    attrColor: 'צבע', attrBrand: 'מותג', attrThick: 'עובי',
+    cta: 'בקשת הצעת מחיר',
+    countAll: function (n) { return n + ' אבנים בקטלוג'; },
+    countPart: function (s, t) { return 'מציג ' + s + ' מתוך ' + t; },
+    waStone: function (s) { return 'היי, אשמח לקבל הצעת מחיר עבור "' + s.name + '" (' + s.type + ', ' + s.color + ') מהאתר שלכם.'; }
+  };
 
   /* ── Año del footer (independiente de data.js) ── */
   var yearEl = document.getElementById('year');
@@ -12,7 +33,7 @@
   if (burger && mobileNav) {
     var setMenu = function (open) {
       burger.setAttribute('aria-expanded', String(open));
-      burger.setAttribute('aria-label', open ? 'סגירת תפריט' : 'פתיחת תפריט');
+      burger.setAttribute('aria-label', open ? TXT.menuClose : TXT.menuOpen);
       mobileNav.hidden = !open;
       mobileNav.classList.toggle('open', open);
     };
@@ -53,7 +74,7 @@
   function makeZoomable(img, getSrc, getCaption) {
     img.tabIndex = 0;
     img.setAttribute('role', 'button');
-    img.setAttribute('aria-label', 'הגדלת תמונה: ' + getCaption());
+    img.setAttribute('aria-label', TXT.zoom + getCaption());
     var activate = function () { openLightbox(getSrc(), getCaption()); };
     img.addEventListener('click', activate);
     img.addEventListener('keydown', function (e) {
@@ -71,12 +92,25 @@
   }
 
   var waBase = 'https://wa.me/' + PHONE + '?text=';
+  var waDefault = (isEN && typeof WA_DEFAULT_MSG_EN !== 'undefined') ? WA_DEFAULT_MSG_EN : WA_DEFAULT_MSG;
 
   document.querySelectorAll('[data-wa]').forEach(function (a) {
-    a.href = waBase + encodeURIComponent(WA_DEFAULT_MSG);
+    a.href = waBase + encodeURIComponent(waDefault);
     a.target = '_blank';
     a.rel = 'noopener';
   });
+
+  /* Resuelve una entrada del catálogo al idioma de la página */
+  function T(s) {
+    if (isEN && s.en) {
+      var r = {};
+      for (var k in s) { if (k !== 'en') r[k] = s[k]; }
+      for (var k2 in s.en) { r[k2] = s.en[k2]; }
+      return r;
+    }
+    return s;
+  }
+  var VIEW = CATALOG.map(T);
 
   var grid = document.getElementById('catalog-grid');
   var emptyEl = document.getElementById('catalog-empty');
@@ -94,7 +128,7 @@
 
   function uniques(key) {
     var set = [];
-    CATALOG.forEach(function (s) {
+    VIEW.forEach(function (s) {
       var vals = key === 'thickness' ? thicknessList(s) : [s[key]];
       vals.forEach(function (v) { if (v && set.indexOf(v) === -1) set.push(v); });
     });
@@ -132,10 +166,10 @@
     var media = document.createElement('div');
     media.className = 'stone-media';
     var img = document.createElement('img');
-    img.src = s.img;
-    img.alt = s.name + ' — ' + s.type + ' בצבע ' + s.color;
+    img.src = IMG_BASE + s.img;
+    img.alt = isEN ? (s.name + ' — ' + s.type + ' in ' + s.color) : (s.name + ' — ' + s.type + ' בצבע ' + s.color);
     img.loading = 'lazy';
-    makeZoomable(img, function () { return s.img; }, function () { return s.name; });
+    makeZoomable(img, function () { return IMG_BASE + s.img; }, function () { return s.name; });
     var badge = document.createElement('span');
     badge.className = 'stone-badge';
     badge.textContent = s.type;
@@ -149,7 +183,7 @@
 
     var attrs = document.createElement('div');
     attrs.className = 'stone-attrs';
-    [['צבע', s.color], ['מותג', s.brand], ['עובי', th.join(' / ')]].forEach(function (pair) {
+    [[TXT.attrColor, s.color], [TXT.attrBrand, s.brand], [TXT.attrThick, th.join(' / ')]].forEach(function (pair) {
       if (!pair[1]) return;
       var a = document.createElement('span');
       a.className = 'attr';
@@ -161,10 +195,8 @@
     cta.className = 'stone-cta';
     cta.target = '_blank';
     cta.rel = 'noopener';
-    cta.href = waBase + encodeURIComponent(
-      'היי, אשמח לקבל הצעת מחיר עבור "' + s.name + '" (' + s.type + ', ' + s.color + ') מהאתר שלכם.'
-    );
-    cta.textContent = 'בקשת הצעת מחיר';
+    cta.href = waBase + encodeURIComponent(TXT.waStone(s));
+    cta.textContent = TXT.cta;
 
     body.appendChild(h);
     body.appendChild(attrs);
@@ -181,7 +213,7 @@
       brand: selects.brand ? selects.brand.value : '',
       thickness: selects.thickness ? selects.thickness.value : ''
     };
-    var list = CATALOG.filter(function (s) {
+    var list = VIEW.filter(function (s) {
       if (f.type && s.type !== f.type) return false;
       if (f.color && s.color !== f.color) return false;
       if (f.brand && s.brand !== f.brand) return false;
@@ -192,9 +224,9 @@
     grid.innerHTML = '';
     list.forEach(function (s) { grid.appendChild(stoneCard(s)); });
     emptyEl.hidden = list.length > 0;
-    countEl.textContent = list.length === CATALOG.length
-      ? list.length + ' אבנים בקטלוג'
-      : 'מציג ' + list.length + ' מתוך ' + CATALOG.length;
+    countEl.textContent = list.length === VIEW.length
+      ? TXT.countAll(list.length)
+      : TXT.countPart(list.length, VIEW.length);
   }
 
   render();
