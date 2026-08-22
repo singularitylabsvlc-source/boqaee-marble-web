@@ -9,20 +9,22 @@
   var TXT = isEN ? {
     menuOpen: 'Open menu', menuClose: 'Close menu',
     zoom: 'Enlarge image: ',
-    attrColor: 'Color', attrSupplier: 'Supplier', attrThick: 'Thickness',
+    attrColor: 'Color', attrThick: 'Thickness',
     cta: 'Request a quote',
+    exclusiveRibbon: 'Exclusive of the Month',
     countAll: function (n) { return n + ' products in the catalog'; },
     countPart: function (s, t) { return 'Showing ' + s + ' of ' + t; },
-    waStone: function (s) { return 'Hi! I’d love to get a quote for "' + s.name + '" (' + s.supplier + ', ' + label('type', s.type) + ', ' + label('color', s.color) + ') from your website.'; },
+    waStone: function (s) { return 'Hi! I’d love to get a quote for "' + s.name + '" (' + label('type', s.type) + ', ' + label('style', s.style) + ', ' + label('color', s.color) + ') from your website.'; },
     mm: 'mm', cm: 'cm'
   } : {
     menuOpen: 'פתיחת תפריט', menuClose: 'סגירת תפריט',
     zoom: 'הגדלת תמונה: ',
-    attrColor: 'צבע', attrSupplier: 'ספק', attrThick: 'עובי',
+    attrColor: 'צבע', attrThick: 'עובי',
     cta: 'בקשת הצעת מחיר',
+    exclusiveRibbon: 'בלעדי החודש',
     countAll: function (n) { return n + ' מוצרים בקטלוג'; },
     countPart: function (s, t) { return 'מציג ' + s + ' מתוך ' + t; },
-    waStone: function (s) { return 'היי, אשמח לקבל הצעת מחיר עבור "' + s.name + '" (' + s.supplier + ', ' + label('type', s.type) + ', ' + label('color', s.color) + ') מהאתר שלכם.'; },
+    waStone: function (s) { return 'היי, אשמח לקבל הצעת מחיר עבור "' + s.name + '" (' + label('type', s.type) + ', ' + label('style', s.style) + ', ' + label('color', s.color) + ') מהאתר שלכם.'; },
     mm: 'מ״מ', cm: 'ס״מ'
   };
 
@@ -89,7 +91,7 @@
     makeZoomable(img, function () { return img.src; }, function () { return img.alt; });
   });
 
-  /* ── Catálogo de proveedores + WhatsApp (requieren data.js) ── */
+  /* ── Catálogo + WhatsApp (requieren data.js) ── */
   if (typeof PHONE === 'undefined' || typeof WA_DEFAULT_MSG === 'undefined') {
     return; // data.js ausente o roto: el resto de la página sigue funcionando
   }
@@ -112,26 +114,6 @@
     return n + ' ' + (unit === 'cm' ? TXT.cm : TXT.mm);
   }
 
-  /* ── Sección "Proveedores" ── */
-  var suppliersGrid = document.getElementById('suppliers-grid');
-  if (suppliersGrid && typeof SUPPLIERS !== 'undefined') {
-    SUPPLIERS.forEach(function (sup) {
-      var card = document.createElement('article');
-      card.className = 'supplier-card';
-      var h = document.createElement('h3');
-      h.textContent = sup.id;
-      var country = document.createElement('span');
-      country.className = 'supplier-country';
-      country.textContent = isEN ? sup.countryEn : sup.country;
-      var p = document.createElement('p');
-      p.textContent = isEN ? sup.en : sup.he;
-      card.appendChild(h);
-      card.appendChild(country);
-      card.appendChild(p);
-      suppliersGrid.appendChild(card);
-    });
-  }
-
   /* ── Catálogo filtrable ── */
   if (typeof CATALOG === 'undefined') return;
 
@@ -141,11 +123,13 @@
   var clearBtn = document.getElementById('f-clear');
   var selects = {
     type: document.getElementById('f-type'),
+    style: document.getElementById('f-style'),
     color: document.getElementById('f-color'),
-    supplier: document.getElementById('f-brand'),
     thickness: document.getElementById('f-thick')
   };
   if (!grid || !emptyEl || !countEl || !clearBtn) return;
+
+  var STYLE_ORDER = ['marble', 'stone', 'concrete', 'onyx', 'wood', 'solid'];
 
   function thicknessKeys(s) {
     return (s.thickness || []).map(function (n) { return n + s.unit; });
@@ -163,11 +147,16 @@
       list.sort(function (a, b) { return a.unit === b.unit ? a.n - b.n : a.unit.localeCompare(b.unit); });
       return list.map(function (t) { return { value: t.value, text: formatThickness(t.n, t.unit) }; });
     }
+    if (key === 'style') {
+      var present = [];
+      CATALOG.forEach(function (s) { if (s.style && present.indexOf(s.style) === -1) present.push(s.style); });
+      return STYLE_ORDER.filter(function (v) { return present.indexOf(v) !== -1; })
+        .map(function (v) { return { value: v, text: label('style', v) }; });
+    }
     var set = [];
     CATALOG.forEach(function (s) { if (s[key] && set.indexOf(s[key]) === -1) set.push(s[key]); });
-    if (key === 'supplier') set.sort();
     return set.map(function (v) {
-      return { value: v, text: (key === 'type' || key === 'color') ? label(key, v) : v };
+      return { value: v, text: label(key, v) };
     });
   }
 
@@ -201,18 +190,18 @@
       var img = document.createElement('img');
       img.src = IMG_BASE + s.img;
       img.loading = 'lazy';
-      img.alt = s.name + ' — ' + s.supplier + ', ' + label('color', s.color);
-      makeZoomable(img, function () { return IMG_BASE + s.img; }, function () { return s.name + ' — ' + s.supplier; });
+      img.alt = s.name + ', ' + label('color', s.color);
+      makeZoomable(img, function () { return IMG_BASE + s.img; }, function () { return s.name; });
       media.appendChild(img);
     }
     var badge = document.createElement('span');
     badge.className = 'stone-badge';
     badge.textContent = label('type', s.type);
-    var supBadge = document.createElement('span');
-    supBadge.className = 'stone-badge stone-badge-supplier';
-    supBadge.textContent = s.supplier;
+    var styleBadge = document.createElement('span');
+    styleBadge.className = 'stone-badge stone-badge-style';
+    styleBadge.textContent = label('style', s.style);
     media.appendChild(badge);
-    media.appendChild(supBadge);
+    media.appendChild(styleBadge);
 
     var body = document.createElement('div');
     body.className = 'stone-body';
@@ -222,7 +211,7 @@
     var attrs = document.createElement('div');
     attrs.className = 'stone-attrs';
     var thickTxt = thicknessKeys(s).length ? s.thickness.map(function (n) { return formatThickness(n, s.unit); }).join(' / ') : '';
-    [[TXT.attrColor, label('color', s.color)], [TXT.attrSupplier, s.supplier], [TXT.attrThick, thickTxt]].forEach(function (pair) {
+    [[TXT.attrColor, label('color', s.color)], [TXT.attrThick, thickTxt]].forEach(function (pair) {
       if (!pair[1]) return;
       var a = document.createElement('span');
       a.className = 'attr';
@@ -248,14 +237,14 @@
   function render() {
     var f = {
       type: selects.type ? selects.type.value : '',
+      style: selects.style ? selects.style.value : '',
       color: selects.color ? selects.color.value : '',
-      supplier: selects.supplier ? selects.supplier.value : '',
       thickness: selects.thickness ? selects.thickness.value : ''
     };
     var list = CATALOG.filter(function (s) {
       if (f.type && s.type !== f.type) return false;
+      if (f.style && s.style !== f.style) return false;
       if (f.color && s.color !== f.color) return false;
-      if (f.supplier && s.supplier !== f.supplier) return false;
       if (f.thickness && thicknessKeys(s).indexOf(f.thickness) === -1) return false;
       return true;
     });
@@ -269,4 +258,55 @@
   }
 
   render();
+
+  /* ── Sección "Destacados" + "Exclusivo del mes" ── */
+  var featuredGrid = document.getElementById('featured-grid');
+  if (featuredGrid) {
+    CATALOG.filter(function (s) { return s.featured; })
+      .forEach(function (s) { featuredGrid.appendChild(stoneCard(s)); });
+  }
+
+  var exclusiveBanner = document.getElementById('exclusive-banner');
+  var exclusiveStone = CATALOG.filter(function (s) { return s.exclusive; })[0];
+  if (exclusiveBanner && exclusiveStone) {
+    var s = exclusiveStone;
+    var img = document.createElement('img');
+    img.className = 'exclusive-bg';
+    img.src = IMG_BASE + s.img;
+    img.loading = 'lazy';
+    img.alt = s.name + ', ' + label('color', s.color);
+    makeZoomable(img, function () { return IMG_BASE + s.img; }, function () { return s.name; });
+
+    var veil = document.createElement('div');
+    veil.className = 'exclusive-veil';
+
+    var content = document.createElement('div');
+    content.className = 'exclusive-content';
+
+    var ribbon = document.createElement('span');
+    ribbon.className = 'exclusive-ribbon';
+    ribbon.textContent = TXT.exclusiveRibbon;
+
+    var h = document.createElement('h3');
+    h.textContent = s.name;
+
+    var meta = document.createElement('p');
+    meta.className = 'exclusive-meta';
+    meta.textContent = label('type', s.type) + ' · ' + label('style', s.style) + ' · ' + label('color', s.color);
+
+    var cta = document.createElement('a');
+    cta.className = 'btn btn-gold';
+    cta.target = '_blank';
+    cta.rel = 'noopener';
+    cta.href = waBase + encodeURIComponent(TXT.waStone(s));
+    cta.textContent = TXT.cta;
+
+    content.appendChild(ribbon);
+    content.appendChild(h);
+    content.appendChild(meta);
+    content.appendChild(cta);
+    exclusiveBanner.appendChild(img);
+    exclusiveBanner.appendChild(veil);
+    exclusiveBanner.appendChild(content);
+  }
 })();
