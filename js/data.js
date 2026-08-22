@@ -118,7 +118,10 @@ const SUPPLIERS = [
     en: 'Israeli quartz importer and distributor, with 70+ models by code — contact us for the full model catalog and physical samples.' }
 ];
 
-/* ── Catálogo real (127 productos, clasificados por estilo visual real) ── */
+/* ── Catálogo real (125 productos, clasificados por estilo visual real) ──
+   Nota: 2 productos originales de Primo Top se retiraron por tener la
+   MISMA foto (hash idéntico) que otro producto ya en el catálogo — sin
+   una foto propia y distinta no se podían mostrar como productos aparte. */
 const CATALOG = [
   // ═══ ASCALE — mm 6/12/20 ═══
   { name: 'Allure Black', supplier: 'Ascale', type: 'porcelain', style: 'marble', color: 'black', thickness: [6, 12, 20], unit: 'mm', img: 'img/catalog/ascale/allure-black.jpg' },
@@ -197,14 +200,12 @@ const CATALOG = [
   { name: 'Crystalo Ice 816', supplier: 'Primo Top', type: 'porcelain', style: 'onyx', color: 'white', thickness: [], unit: 'mm', img: 'img/catalog/primotop/crystalo-ice-816.jpg' },
   { name: 'Marita Grey 817', supplier: 'Primo Top', type: 'porcelain', style: 'stone', color: 'gray', thickness: [], unit: 'mm', img: 'img/catalog/primotop/marita-grey-817.jpg' },
   { name: 'Marita Beige 818', supplier: 'Primo Top', type: 'porcelain', style: 'stone', color: 'beige', thickness: [], unit: 'mm', img: 'img/catalog/primotop/marita-beige-818.jpg' },
-  { name: 'Limestone 819', supplier: 'Primo Top', type: 'porcelain', style: 'stone', color: 'beige', thickness: [], unit: 'mm', img: 'img/catalog/primotop/limestone-819.jpg' },
   { name: 'Bosco 820', supplier: 'Primo Top', type: 'porcelain', style: 'stone', color: 'brown', thickness: [], unit: 'mm', img: 'img/catalog/primotop/bosco-820.jpg' },
   { name: 'Silver Clouds 821', supplier: 'Primo Top', type: 'porcelain', style: 'marble', color: 'gray', thickness: [], unit: 'mm', img: 'img/catalog/primotop/silver-clouds-821.jpg' },
   { name: 'Taj Mahal 822', supplier: 'Primo Top', type: 'porcelain', style: 'marble', color: 'white', thickness: [], unit: 'mm', img: 'img/catalog/primotop/taj-mahal-822.jpg' },
   { name: 'Royal Beige 823', supplier: 'Primo Top', type: 'porcelain', style: 'stone', color: 'beige', thickness: [], unit: 'mm', img: 'img/catalog/primotop/royal-beige-823.jpg' },
   { name: 'Onice 824', supplier: 'Primo Top', type: 'porcelain', style: 'onyx', color: 'white', thickness: [], unit: 'mm', img: 'img/catalog/primotop/onice-824.jpg' },
   { name: 'Elegant Bianco 825', supplier: 'Primo Top', type: 'porcelain', style: 'marble', color: 'white', thickness: [], unit: 'mm', img: 'img/catalog/primotop/elegant-bianco-825.jpg' },
-  { name: 'Santorini Beige 826', supplier: 'Primo Top', type: 'porcelain', style: 'stone', color: 'beige', thickness: [], unit: 'mm', img: 'img/catalog/primotop/santorini-beige-826.jpg' },
 
   // ═══ FONDOVALLE — Infinito 2.0 ═══
   { name: 'Calacatta Gold', supplier: 'Fondovalle', type: 'porcelain', style: 'marble', color: 'white', thickness: [], unit: 'mm', img: 'img/catalog/fondovalle/calacatta-gold.jpg', featured: true },
