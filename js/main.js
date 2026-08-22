@@ -4,23 +4,26 @@
 
   /* ── Idioma de la página + textos de UI ── */
   var isEN = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+  var lang = isEN ? 'en' : 'he';
   var IMG_BASE = window.IMG_BASE || ''; // la página /en/ define '../'
   var TXT = isEN ? {
     menuOpen: 'Open menu', menuClose: 'Close menu',
     zoom: 'Enlarge image: ',
-    attrColor: 'Color', attrBrand: 'Brand', attrThick: 'Thickness',
+    attrColor: 'Color', attrSupplier: 'Supplier', attrThick: 'Thickness',
     cta: 'Request a quote',
-    countAll: function (n) { return n + ' stones in the catalog'; },
+    countAll: function (n) { return n + ' products in the catalog'; },
     countPart: function (s, t) { return 'Showing ' + s + ' of ' + t; },
-    waStone: function (s) { return 'Hi! I’d love to get a quote for "' + s.name + '" (' + s.type + ', ' + s.color + ') from your website.'; }
+    waStone: function (s) { return 'Hi! I’d love to get a quote for "' + s.name + '" (' + s.supplier + ', ' + label('type', s.type) + ', ' + label('color', s.color) + ') from your website.'; },
+    mm: 'mm', cm: 'cm'
   } : {
     menuOpen: 'פתיחת תפריט', menuClose: 'סגירת תפריט',
     zoom: 'הגדלת תמונה: ',
-    attrColor: 'צבע', attrBrand: 'מותג', attrThick: 'עובי',
+    attrColor: 'צבע', attrSupplier: 'ספק', attrThick: 'עובי',
     cta: 'בקשת הצעת מחיר',
-    countAll: function (n) { return n + ' אבנים בקטלוג'; },
+    countAll: function (n) { return n + ' מוצרים בקטלוג'; },
     countPart: function (s, t) { return 'מציג ' + s + ' מתוך ' + t; },
-    waStone: function (s) { return 'היי, אשמח לקבל הצעת מחיר עבור "' + s.name + '" (' + s.type + ', ' + s.color + ') מהאתר שלכם.'; }
+    waStone: function (s) { return 'היי, אשמח לקבל הצעת מחיר עבור "' + s.name + '" (' + s.supplier + ', ' + label('type', s.type) + ', ' + label('color', s.color) + ') מהאתר שלכם.'; },
+    mm: 'מ״מ', cm: 'ס״מ'
   };
 
   /* ── Año del footer (independiente de data.js) ── */
@@ -45,7 +48,7 @@
     });
   }
 
-  /* ── Lightbox (independiente de data.js) ── */
+  /* ── Lightbox (galería de proyectos — fotos reales) ── */
   var lb = document.getElementById('lightbox');
   var lbImg = document.getElementById('lb-img');
   var lbCap = document.getElementById('lb-caption');
@@ -86,8 +89,8 @@
     makeZoomable(img, function () { return img.src; }, function () { return img.alt; });
   });
 
-  /* ── Catálogo + WhatsApp (requieren data.js) ── */
-  if (typeof PHONE === 'undefined' || typeof CATALOG === 'undefined' || typeof WA_DEFAULT_MSG === 'undefined') {
+  /* ── Catálogo de proveedores + WhatsApp (requieren data.js) ── */
+  if (typeof PHONE === 'undefined' || typeof WA_DEFAULT_MSG === 'undefined') {
     return; // data.js ausente o roto: el resto de la página sigue funcionando
   }
 
@@ -100,17 +103,37 @@
     a.rel = 'noopener';
   });
 
-  /* Resuelve una entrada del catálogo al idioma de la página */
-  function T(s) {
-    if (isEN && s.en) {
-      var r = {};
-      for (var k in s) { if (k !== 'en') r[k] = s[k]; }
-      for (var k2 in s.en) { r[k2] = s.en[k2]; }
-      return r;
-    }
-    return s;
+  function label(dict, code) {
+    if (typeof LABELS === 'undefined' || !LABELS[dict] || !LABELS[dict][code]) return code;
+    return LABELS[dict][code][lang] || code;
   }
-  var VIEW = CATALOG.map(T);
+
+  function formatThickness(n, unit) {
+    return n + ' ' + (unit === 'cm' ? TXT.cm : TXT.mm);
+  }
+
+  /* ── Sección "Proveedores" ── */
+  var suppliersGrid = document.getElementById('suppliers-grid');
+  if (suppliersGrid && typeof SUPPLIERS !== 'undefined') {
+    SUPPLIERS.forEach(function (sup) {
+      var card = document.createElement('article');
+      card.className = 'supplier-card';
+      var h = document.createElement('h3');
+      h.textContent = sup.id;
+      var country = document.createElement('span');
+      country.className = 'supplier-country';
+      country.textContent = isEN ? sup.countryEn : sup.country;
+      var p = document.createElement('p');
+      p.textContent = isEN ? sup.en : sup.he;
+      card.appendChild(h);
+      card.appendChild(country);
+      card.appendChild(p);
+      suppliersGrid.appendChild(card);
+    });
+  }
+
+  /* ── Catálogo filtrable ── */
+  if (typeof CATALOG === 'undefined') return;
 
   var grid = document.getElementById('catalog-grid');
   var emptyEl = document.getElementById('catalog-empty');
@@ -119,32 +142,42 @@
   var selects = {
     type: document.getElementById('f-type'),
     color: document.getElementById('f-color'),
-    brand: document.getElementById('f-brand'),
+    supplier: document.getElementById('f-brand'),
     thickness: document.getElementById('f-thick')
   };
   if (!grid || !emptyEl || !countEl || !clearBtn) return;
 
-  function thicknessList(s) { return Array.isArray(s.thickness) ? s.thickness : []; }
+  function thicknessKeys(s) {
+    return (s.thickness || []).map(function (n) { return n + s.unit; });
+  }
 
   function uniques(key) {
-    var set = [];
-    VIEW.forEach(function (s) {
-      var vals = key === 'thickness' ? thicknessList(s) : [s[key]];
-      vals.forEach(function (v) { if (v && set.indexOf(v) === -1) set.push(v); });
-    });
     if (key === 'thickness') {
-      set.sort(function (a, b) { return parseFloat(a) - parseFloat(b); });
+      var seen = {}; var list = [];
+      CATALOG.forEach(function (s) {
+        (s.thickness || []).forEach(function (n) {
+          var k = n + s.unit;
+          if (!seen[k]) { seen[k] = true; list.push({ value: k, n: n, unit: s.unit }); }
+        });
+      });
+      list.sort(function (a, b) { return a.unit === b.unit ? a.n - b.n : a.unit.localeCompare(b.unit); });
+      return list.map(function (t) { return { value: t.value, text: formatThickness(t.n, t.unit) }; });
     }
-    return set;
+    var set = [];
+    CATALOG.forEach(function (s) { if (s[key] && set.indexOf(s[key]) === -1) set.push(s[key]); });
+    if (key === 'supplier') set.sort();
+    return set.map(function (v) {
+      return { value: v, text: (key === 'type' || key === 'color') ? label(key, v) : v };
+    });
   }
 
   Object.keys(selects).forEach(function (key) {
     var sel = selects[key];
     if (!sel) return;
-    uniques(key).forEach(function (v) {
+    uniques(key).forEach(function (item) {
       var opt = document.createElement('option');
-      opt.value = v;
-      opt.textContent = v;
+      opt.value = item.value;
+      opt.textContent = item.text;
       sel.appendChild(opt);
     });
     sel.addEventListener('change', render);
@@ -159,22 +192,19 @@
   if (emptyReset) emptyReset.addEventListener('click', clearFilters);
 
   function stoneCard(s) {
-    var th = thicknessList(s);
     var card = document.createElement('article');
     card.className = 'stone-card';
 
     var media = document.createElement('div');
-    media.className = 'stone-media';
-    var img = document.createElement('img');
-    img.src = IMG_BASE + s.img;
-    img.alt = isEN ? (s.name + ' — ' + s.type + ' in ' + s.color) : (s.name + ' — ' + s.type + ' בצבע ' + s.color);
-    img.loading = 'lazy';
-    makeZoomable(img, function () { return IMG_BASE + s.img; }, function () { return s.name; });
+    media.className = 'stone-swatch swatch-' + s.color;
     var badge = document.createElement('span');
     badge.className = 'stone-badge';
-    badge.textContent = s.type;
-    media.appendChild(img);
+    badge.textContent = label('type', s.type);
+    var supBadge = document.createElement('span');
+    supBadge.className = 'stone-badge stone-badge-supplier';
+    supBadge.textContent = s.supplier;
     media.appendChild(badge);
+    media.appendChild(supBadge);
 
     var body = document.createElement('div');
     body.className = 'stone-body';
@@ -183,7 +213,8 @@
 
     var attrs = document.createElement('div');
     attrs.className = 'stone-attrs';
-    [[TXT.attrColor, s.color], [TXT.attrBrand, s.brand], [TXT.attrThick, th.join(' / ')]].forEach(function (pair) {
+    var thickTxt = thicknessKeys(s).length ? s.thickness.map(function (n) { return formatThickness(n, s.unit); }).join(' / ') : '';
+    [[TXT.attrColor, label('color', s.color)], [TXT.attrSupplier, s.supplier], [TXT.attrThick, thickTxt]].forEach(function (pair) {
       if (!pair[1]) return;
       var a = document.createElement('span');
       a.className = 'attr';
@@ -210,23 +241,23 @@
     var f = {
       type: selects.type ? selects.type.value : '',
       color: selects.color ? selects.color.value : '',
-      brand: selects.brand ? selects.brand.value : '',
+      supplier: selects.supplier ? selects.supplier.value : '',
       thickness: selects.thickness ? selects.thickness.value : ''
     };
-    var list = VIEW.filter(function (s) {
+    var list = CATALOG.filter(function (s) {
       if (f.type && s.type !== f.type) return false;
       if (f.color && s.color !== f.color) return false;
-      if (f.brand && s.brand !== f.brand) return false;
-      if (f.thickness && thicknessList(s).indexOf(f.thickness) === -1) return false;
+      if (f.supplier && s.supplier !== f.supplier) return false;
+      if (f.thickness && thicknessKeys(s).indexOf(f.thickness) === -1) return false;
       return true;
     });
 
     grid.innerHTML = '';
     list.forEach(function (s) { grid.appendChild(stoneCard(s)); });
     emptyEl.hidden = list.length > 0;
-    countEl.textContent = list.length === VIEW.length
+    countEl.textContent = list.length === CATALOG.length
       ? TXT.countAll(list.length)
-      : TXT.countPart(list.length, VIEW.length);
+      : TXT.countPart(list.length, CATALOG.length);
   }
 
   render();

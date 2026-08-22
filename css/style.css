@@ -220,14 +220,36 @@ body.lb-open { overflow: hidden; }
   transition: transform .25s ease, border-color .25s ease;
 }
 .stone-card:hover { transform: translateY(-4px); border-color: rgba(201, 162, 75, .5); }
-.stone-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--ink-3); }
-.stone-media img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+
+/* Swatch = representación aproximada del color real (no es una foto de producto) */
+.stone-swatch { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.stone-swatch::before {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 2px, transparent 2px 46px),
+    repeating-linear-gradient(25deg, rgba(0,0,0,.08) 0 1px, transparent 1px 60px);
+  mix-blend-mode: overlay; opacity: .85;
+}
+.swatch-white { background: linear-gradient(135deg, #faf8f4 0%, #e9e4d8 60%, #d8d0bf 100%); }
+.swatch-black { background: linear-gradient(135deg, #2e2b27 0%, #17150f 60%, #0a0908 100%); }
+.swatch-gray  { background: linear-gradient(135deg, #cfcac1 0%, #a49d90 60%, #7d7568 100%); }
+.swatch-beige { background: linear-gradient(135deg, #ecdfc2 0%, #d8c197 60%, #bfa377 100%); }
+.swatch-brown { background: linear-gradient(135deg, #96754f 0%, #6d5136 60%, #4a3623 100%); }
+.swatch-gold  { background: linear-gradient(135deg, #e9d08c 0%, #c9a24b 60%, #9c7a2f 100%); }
+.swatch-blue  { background: linear-gradient(135deg, #8fb2cf 0%, #5c85a8 60%, #395f7d 100%); }
+.swatch-green { background: linear-gradient(135deg, #a9c397 0%, #7c9a68 60%, #566f45 100%); }
+
 .stone-badge {
-  position: absolute; top: 12px; inset-inline-start: 12px;
+  position: absolute; top: 12px; inset-inline-start: 12px; z-index: 1;
   padding: 5px 12px; border-radius: 999px;
   background: rgba(13, 12, 10, .8); color: var(--gold-2);
   font-size: 12px; letter-spacing: .8px; backdrop-filter: blur(6px);
   border: 1px solid rgba(201, 162, 75, .4);
+}
+.stone-badge-supplier {
+  inset-inline-start: auto; inset-inline-end: 12px;
+  background: rgba(201, 162, 75, .95); color: var(--ink);
+  border-color: transparent; font-weight: 700;
 }
 .stone-body { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
 .stone-body h3 { font-family: var(--font-head); font-size: 20px; color: var(--text-inv); }
@@ -249,6 +271,22 @@ body.lb-open { overflow: hidden; }
 .catalog-empty p { margin-bottom: 18px; font-size: 17px; }
 .catalog-note { margin-top: 34px; text-align: center; color: var(--text-inv-soft); font-size: 15px; }
 .catalog-note a { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Proveedores ── */
+.suppliers-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 18px; margin-top: 40px;
+}
+.supplier-card {
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+}
+.supplier-card h3 { font-family: var(--font-head); font-size: 19px; margin-bottom: 4px; }
+.supplier-country {
+  display: inline-block; font-size: 11.5px; letter-spacing: .5px; font-weight: 700;
+  color: var(--gold-deep); text-transform: uppercase; margin-bottom: 10px;
+}
+.supplier-card p { font-size: 14px; color: var(--text-soft); line-height: 1.55; }
 
 /* ── Galería ── */
 .gallery {
@@ -342,6 +380,7 @@ body.lb-open { overflow: hidden; }
 @media (max-width: 1024px) {
   .cat-grid { grid-template-columns: repeat(2, 1fr); }
   .catalog-grid { grid-template-columns: repeat(2, 1fr); }
+  .suppliers-grid { grid-template-columns: repeat(2, 1fr); }
   .gallery { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 760px) {
@@ -355,6 +394,7 @@ body.lb-open { overflow: hidden; }
   .filters { align-items: stretch; }
   .filter { min-width: calc(50% - 14px); }
   .catalog-grid { grid-template-columns: 1fr; }
+  .suppliers-grid { grid-template-columns: 1fr; }
   .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 150px; }
   .about-grid { grid-template-columns: 1fr; }
   .contact-cards { grid-template-columns: 1fr; }
