@@ -9,7 +9,7 @@
   --ink-3: #211e1a;          /* tarjeta oscura */
   --gold: #c9a24b;           /* oro del logo */
   --gold-2: #e3c87a;         /* oro claro */
-  --gold-deep: #8a6a25;      /* oro oscuro: para texto sobre fondos claros (AA 4.5:1) */
+  --gold-deep: #7d5e1f;      /* oro oscuro: para texto sobre fondos claros (AA ~5.2:1, margen real) */
   --ivory: #f6f2ea;          /* fondo claro */
   --ivory-2: #efe9dd;        /* fondo claro alt */
   --paper: #fffdf8;          /* tarjetas claras */
@@ -229,7 +229,7 @@ body.lb-open { overflow: hidden; }
 .swatch-gray  { background: linear-gradient(135deg, #cfcac1 0%, #a49d90 60%, #7d7568 100%); }
 .swatch-beige { background: linear-gradient(135deg, #ecdfc2 0%, #d8c197 60%, #bfa377 100%); }
 .swatch-brown { background: linear-gradient(135deg, #96754f 0%, #6d5136 60%, #4a3623 100%); }
-.swatch-gold  { background: linear-gradient(135deg, #e9d08c 0%, #c9a24b 60%, #9c7a2f 100%); }
+.swatch-gold  { background: linear-gradient(135deg, #e9d08c 0%, var(--gold) 60%, #9c7a2f 100%); }
 .swatch-blue  { background: linear-gradient(135deg, #8fb2cf 0%, #5c85a8 60%, #395f7d 100%); }
 .swatch-green { background: linear-gradient(135deg, #a9c397 0%, #7c9a68 60%, #566f45 100%); }
 
@@ -270,7 +270,7 @@ body.lb-open { overflow: hidden; }
 .exclusive-banner {
   position: relative; border-radius: var(--radius); overflow: hidden;
   min-height: 340px; display: flex; align-items: flex-end;
-  background: var(--ink-3); box-shadow: var(--shadow); margin-top: 42px;
+  background: var(--ink-3); box-shadow: var(--shadow); margin-top: 32px;
 }
 .exclusive-bg {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -289,7 +289,10 @@ body.lb-open { overflow: hidden; }
 }
 .exclusive-content h3 { font-family: var(--font-head); font-size: clamp(26px, 3.4vw, 34px); margin-bottom: 8px; }
 .exclusive-meta { color: var(--text-inv-soft); font-size: 15px; margin-bottom: 20px; }
-.featured-grid { margin-top: 22px; }
+.featured-grid { margin-top: 32px; }
+/* Las stone-card son oscuras; en #featured (fondo claro) necesitan sombra propia y borde claro para no fundirse con la página */
+#featured .stone-card { box-shadow: var(--shadow); border-color: var(--line); }
+.load-more-wrap { text-align: center; margin-top: 30px; }
 
 /* ── Galería ── */
 .gallery {
@@ -355,11 +358,11 @@ body.lb-open { overflow: hidden; }
   position: fixed; bottom: 22px; inset-inline-start: 22px; z-index: 90;
   width: 58px; height: 58px; border-radius: 50%;
   display: grid; place-items: center;
-  background: #25d366; color: #fff;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
-  transition: transform .2s;
+  background: var(--ink); color: var(--gold-2); border: 1.5px solid var(--gold);
+  box-shadow: 0 8px 28px rgba(13, 12, 10, .4);
+  transition: transform .2s, background .2s, color .2s;
 }
-.wa-float:hover { transform: scale(1.08); }
+.wa-float:hover { transform: scale(1.08); background: var(--gold); color: var(--ink); }
 .wa-float svg { width: 30px; height: 30px; }
 
 /* ── Lightbox ── */
@@ -376,7 +379,7 @@ body.lb-open { overflow: hidden; }
 .lb-close {
   position: absolute; top: -4px; inset-inline-end: 4px; z-index: 2;
   width: 44px; height: 44px; border-radius: 50%; border: 0;
-  background: rgba(13, 12, 10, .7); color: #fff; font-size: 26px; line-height: 1;
+  background: rgba(13, 12, 10, .7); color: var(--ivory); font-size: 26px; line-height: 1;
 }
 
 /* ═══════════ Responsive ═══════════ */

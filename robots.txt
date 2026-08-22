@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://singularitylabsvlc-source.github.io/boqaee-marble-web/sitemap.xml

@@ -121,6 +121,8 @@
   var emptyEl = document.getElementById('catalog-empty');
   var countEl = document.getElementById('f-count');
   var clearBtn = document.getElementById('f-clear');
+  var loadMoreWrap = document.getElementById('load-more-wrap');
+  var loadMoreBtn = document.getElementById('load-more');
   var selects = {
     type: document.getElementById('f-type'),
     style: document.getElementById('f-style'),
@@ -128,6 +130,9 @@
     thickness: document.getElementById('f-thick')
   };
   if (!grid || !emptyEl || !countEl || !clearBtn) return;
+
+  var PAGE_SIZE = 24;
+  var visibleCount = PAGE_SIZE;
 
   var STYLE_ORDER = ['marble', 'stone', 'concrete', 'onyx', 'wood', 'solid'];
 
@@ -169,12 +174,12 @@
       opt.textContent = item.text;
       sel.appendChild(opt);
     });
-    sel.addEventListener('change', render);
+    sel.addEventListener('change', renderReset);
   });
 
   function clearFilters() {
     Object.keys(selects).forEach(function (k) { if (selects[k]) selects[k].value = ''; });
-    render();
+    renderReset();
   }
   clearBtn.addEventListener('click', clearFilters);
   var emptyReset = document.getElementById('empty-reset');
@@ -249,15 +254,27 @@
       return true;
     });
 
+    var shown = list.slice(0, visibleCount);
+
     grid.innerHTML = '';
-    list.forEach(function (s) { grid.appendChild(stoneCard(s)); });
+    shown.forEach(function (s) { grid.appendChild(stoneCard(s)); });
     emptyEl.hidden = list.length > 0;
-    countEl.textContent = list.length === CATALOG.length
-      ? TXT.countAll(list.length)
-      : TXT.countPart(list.length, CATALOG.length);
+    countEl.textContent = shown.length === CATALOG.length
+      ? TXT.countAll(shown.length)
+      : TXT.countPart(shown.length, list.length);
+    if (loadMoreWrap) loadMoreWrap.hidden = shown.length >= list.length;
   }
 
-  render();
+  function renderReset() { visibleCount = PAGE_SIZE; render(); }
+
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', function () {
+      visibleCount += PAGE_SIZE;
+      render();
+    });
+  }
+
+  renderReset();
 
   /* ── Sección "Destacados" + "Exclusivo del mes" ── */
   var featuredGrid = document.getElementById('featured-grid');

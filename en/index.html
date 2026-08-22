@@ -7,18 +7,37 @@
   <meta name="description" content="Boqaee Marble — 45 years of stonecraft: kitchens, staircases, integrated stone sinks and bespoke projects. Factory direct to your home. Since 1983.">
   <meta property="og:title" content="Boqaee Marble — Mastering Stone Finishing">
   <meta property="og:description" content="Mastering Stone Finishing · Since 1983. Kitchens, staircases and bespoke stone projects.">
-  <!-- ⚠️ Al publicar con dominio: cambiar og:image a URL ABSOLUTA y añadir og:url -->
-  <meta property="og:image" content="../img/brand-card.jpg">
+  <!-- ⚠️ Al conectar el dominio propio: actualizar canonical, hreflang, og:url y og:image a la URL final -->
+  <meta property="og:image" content="https://singularitylabsvlc-source.github.io/boqaee-marble-web/img/brand-card.jpg">
+  <meta property="og:url" content="https://singularitylabsvlc-source.github.io/boqaee-marble-web/en/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://singularitylabsvlc-source.github.io/boqaee-marble-web/en/">
   <link rel="alternate" hreflang="he" href="https://singularitylabsvlc-source.github.io/boqaee-marble-web/">
   <link rel="alternate" hreflang="en" href="https://singularitylabsvlc-source.github.io/boqaee-marble-web/en/">
   <link rel="alternate" hreflang="x-default" href="https://singularitylabsvlc-source.github.io/boqaee-marble-web/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230d0c0a'/%3E%3Ctext x='32' y='44' font-family='Georgia' font-size='36' fill='%23c9a24b' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%230d0c0a' stroke='%23c9a24b' stroke-width='2'/%3E%3Ctext x='32' y='44' font-family='Georgia' font-size='36' fill='%23c9a24b' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HomeAndConstructionBusiness",
+    "name": "Boqaee Marble",
+    "alternateName": "Shish Ahim Boqaee",
+    "description": "Mastering Stone Finishing since 1983 — kitchens, staircases, integrated stone sinks and bespoke stone projects.",
+    "url": "https://singularitylabsvlc-source.github.io/boqaee-marble-web/en/",
+    "image": "https://singularitylabsvlc-source.github.io/boqaee-marble-web/img/brand-card.jpg",
+    "foundingDate": "1983",
+    "sameAs": [
+      "https://www.instagram.com/boqaee.marble",
+      "https://www.facebook.com/profile.php?id=61583957957579"
+    ]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=2">
+  <link rel="stylesheet" href="../css/style.css?v=3">
 </head>
 <body>
 
@@ -70,8 +89,8 @@
       <h1>The art of stone,<br><em>generation after generation</em></h1>
       <p class="hero-sub">Kitchens · Staircases · Integrated stone sinks · Bespoke projects<br>45 years of experience and uncompromising quality — factory direct to your home.</p>
       <div class="hero-ctas">
-        <a href="#catalog" class="btn btn-gold btn-lg">Browse the catalog</a>
-        <a href="#" data-wa class="btn btn-ghost btn-lg">Talk to us</a>
+        <a href="#" data-wa class="btn btn-gold btn-lg">Talk to us on WhatsApp</a>
+        <a href="#catalog" class="btn btn-ghost btn-lg">Browse the catalog</a>
       </div>
     </div>
     <div class="hero-strip">
@@ -114,7 +133,7 @@
   <section class="section" id="featured">
     <div class="container">
       <p class="section-kicker">Our picks</p>
-      <h2 class="section-title">Our leading stones</h2>
+      <h2 class="section-title">Customer favorites</h2>
       <p class="section-sub">A curated selection from our full catalog — the tones and textures our customers love most. And every month, one exclusive stone.</p>
       <div class="exclusive-banner" id="exclusive-banner"></div>
       <div class="featured-grid catalog-grid" id="featured-grid"></div>
@@ -126,7 +145,7 @@
     <div class="container">
       <p class="section-kicker">Our catalog</p>
       <h2 class="section-title">Choose your stone</h2>
-      <p class="section-sub">125 real products in marble, natural stone, concrete, onyx, wood and solid-color finishes — porcelain and quartz. Filter by type, style, color and thickness, and we'll prepare a personal quote for your project.</p>
+      <p class="section-sub">125 products in marble, natural stone, concrete, onyx, wood and solid-color finishes — porcelain and quartz. Filter by type, style, color and thickness, and we'll prepare a personal quote for your project.</p>
 
       <div class="filters" role="group" aria-label="Catalog filters">
         <div class="filter">
@@ -150,12 +169,15 @@
       </div>
 
       <div class="catalog-grid" id="catalog-grid"></div>
+      <div class="load-more-wrap" id="load-more-wrap" hidden>
+        <button class="btn btn-ghost" type="button" id="load-more">Load more stones</button>
+      </div>
       <div class="catalog-empty" id="catalog-empty" hidden>
         <p>No stones match these filters.</p>
         <button class="btn btn-gold btn-sm" type="button" id="empty-reset">Show full catalog</button>
       </div>
 
-      <p class="catalog-note">Colors shown are an approximate representation, not an actual product photo — we're happy to provide a physical sample before you confirm an order. Pricing is tailored to each project — <a href="#" data-wa>talk to us for a quote</a>.</p>
+      <p class="catalog-note">Screen colors may look slightly different from the actual stone — we're happy to send you a physical sample before you confirm your order. Pricing is tailored to each project — <a href="#" data-wa>talk to us for a quote</a>.</p>
     </div>
   </section>
 
@@ -187,7 +209,7 @@
           <li>Fabrication and finishing in our own factory — no middlemen</li>
           <li>Natural stone, quartz and porcelain</li>
           <li>Personal service: measurement, planning, fabrication and installation</li>
-          <li>45 years of experience and uncompromising quality</li>
+          <li>Experience you can see in every cut, every corner</li>
         </ul>
         <a href="#" data-wa class="btn btn-gold">Let's talk about your project</a>
       </div>
@@ -252,7 +274,7 @@
   </dialog>
 
   <script>window.IMG_BASE = '../';</script>
-  <script src="../js/data.js?v=2"></script>
-  <script src="../js/main.js?v=2"></script>
+  <script src="../js/data.js?v=3"></script>
+  <script src="../js/main.js?v=3"></script>
 </body>
 </html>
