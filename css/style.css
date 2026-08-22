@@ -221,15 +221,9 @@ body.lb-open { overflow: hidden; }
 }
 .stone-card:hover { transform: translateY(-4px); border-color: rgba(201, 162, 75, .5); }
 
-/* Swatch = representación aproximada del color real (no es una foto de producto) */
-.stone-swatch { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
-.stone-swatch::before {
-  content: ''; position: absolute; inset: 0;
-  background-image:
-    repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 2px, transparent 2px 46px),
-    repeating-linear-gradient(25deg, rgba(0,0,0,.08) 0 1px, transparent 1px 60px);
-  mix-blend-mode: overlay; opacity: .85;
-}
+/* Foto real del producto; el color de fondo es solo un respaldo mientras carga o si la foto falla */
+.stone-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--ink-3); }
+.stone-media img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block; }
 .swatch-white { background: linear-gradient(135deg, #faf8f4 0%, #e9e4d8 60%, #d8d0bf 100%); }
 .swatch-black { background: linear-gradient(135deg, #2e2b27 0%, #17150f 60%, #0a0908 100%); }
 .swatch-gray  { background: linear-gradient(135deg, #cfcac1 0%, #a49d90 60%, #7d7568 100%); }

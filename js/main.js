@@ -196,7 +196,15 @@
     card.className = 'stone-card';
 
     var media = document.createElement('div');
-    media.className = 'stone-swatch swatch-' + s.color;
+    media.className = 'stone-media swatch-' + s.color; // swatch = color de respaldo mientras carga / si falla la foto
+    if (s.img) {
+      var img = document.createElement('img');
+      img.src = IMG_BASE + s.img;
+      img.loading = 'lazy';
+      img.alt = s.name + ' — ' + s.supplier + ', ' + label('color', s.color);
+      makeZoomable(img, function () { return IMG_BASE + s.img; }, function () { return s.name + ' — ' + s.supplier; });
+      media.appendChild(img);
+    }
     var badge = document.createElement('span');
     badge.className = 'stone-badge';
     badge.textContent = label('type', s.type);
